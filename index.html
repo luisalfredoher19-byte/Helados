@@ -12435,10 +12435,13 @@ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'enviro
 const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
 (function lee(){if(!cam)return;if(vd.videoWidth){cv.width=vd.videoWidth;cv.height=vd.videoHeight;x.drawImage(vd,0,0);const r=jsQR(x.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);
 if(r&&r.data.startsWith('HDLC:')){const c=D.find(c=>c.id===r.data.slice(5));if(c){para();if(navigator.vibrate)navigator.vibrate(150);return ficha(c)}}}requestAnimationFrame(lee)})()}
-function enviar(c){const cv=document.createElement('canvas');cv.width=1100;cv.height=1000;const x=cv.getContext('2d'),im=new Image();
-im.onload=()=>{x.fillStyle='#fff4ea';x.fillRect(0,0,1100,1000);x.drawImage(im,0,0);x.fillStyle='#3b1710';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(c.n,550,280,1000);
+function enviar(c){const cv=document.createElement('canvas');cv.width=1100;cv.height=1420;const x=cv.getContext('2d'),im=new Image();
+im.onload=()=>{x.fillStyle='#fff4ea';x.fillRect(0,0,1100,1420);x.drawImage(im,0,0);x.fillStyle='#3b1710';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(c.n,550,280,1000);
 const q=qr(c),n=q.getModuleCount(),z=Math.floor(560/n),o=(1100-z*n)/2;x.fillStyle='#fff';x.fillRect(o-40,320,z*n+80,z*n+80);x.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect(o+j*z,360+i*z,z,z);
-x.fillStyle='#e3146b';x.font='36px sans-serif';x.fillText('Muestra este código en cada compra',550,970);
+x.fillStyle='#e3146b';x.font='36px sans-serif';x.fillText('Muestra este código en cada compra',550,960);
+N.forEach((l,i)=>{const y=1030+i*125;x.fillStyle=l.c;x.font='bold 34px sans-serif';x.fillText(l.t+': '+Math.min(c.s[i],l.s)+' de '+l.s+'. Premio: '+l.p,550,y,1040);
+for(let j=0;j<l.s;j++){x.beginPath();x.arc(550+(j-(l.s-1)/2)*80,y+50,30,0,7);x.lineWidth=5;x.strokeStyle=l.c;x.stroke();if(j<c.s[i])x.fill()}});
+x.fillStyle='#3b1710';x.font='28px sans-serif';x.fillText('Avance al '+new Date().toLocaleDateString('es-MX'),550,1400);
 cv.toBlob(async b=>{const f=new File([b],'tarjeta.png',{type:'image/png'});
 if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}})};im.src='banner.jpg'}
 function lista(){m.innerHTML=`<button id="sc">📷 Escanear tarjeta</button><input id="q" placeholder="Buscar por nombre o teléfono"><div id="r"></div>
@@ -12456,9 +12459,12 @@ N.map((l,i)=>{const full=c.s[i]>=l.s;return `<section class="n" style="--c:${l.c
 <div class="c">${Array.from({length:l.s},(_,j)=>`<i class="${j<c.s[i]?'on':''}">${j<c.s[i]?'🍦':j+1}</i>`).join('')}</div>
 <button data-i="${i}" ${!full&&ya?'disabled':''}>${full?'Entregar premio':'Poner sello'}</button></section>`}).join('')+
 (c.u!=null&&ya?'<button class="s" id="un">Deshacer sello de hoy</button>':'')+
-`<div class="q">${qr(c).createSvgTag({cellSize:4,scalable:true})}<button id="en">Enviar tarjeta al cliente</button></div>`;
+`<div class="q">${qr(c).createSvgTag({cellSize:4,scalable:true})}<button id="en">Enviar tarjeta con su avance</button></div>`;
 scrollTo(0,0);en.onclick=()=>enviar(c);
 v.onclick=lista;
+m.insertAdjacentHTML('beforeend','<button class="s" id="ed">Corregir nombre o teléfono</button><button class="s" id="del">Borrar cliente</button>');
+ed.onclick=()=>{const n=prompt('Nombre',c.n);if(n===null)return;const t=prompt('Teléfono',c.t);if(n.trim())c.n=n.trim();if(t!==null)c.t=t.trim();save();ficha(c)};
+del.onclick=()=>{if(confirm('¿Borrar a '+c.n+' y todos sus sellos? No se puede deshacer.')){D.splice(D.indexOf(c),1);save();lista()}};
 m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,l=N[i];
 if(c.s[i]>=l.s){if(!confirm('¿Ya entregaste '+l.p+'?'))return;c.s[i]=0;if(c.u===i)delete c.u}
 else{if(!confirm('¿Su compra fue de $'+l.min+' o más?'))return;c.s[i]++;c.d=hoy();c.u=i}save();ficha(c)});
