@@ -1,0 +1,45 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3b1710"><link rel="manifest" href="manifest.json">
+<title>Helados de la Cruz</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#fff4ea;color:#3b1710}
+header{background:#3b1710;color:#fff;padding:18px;border-bottom:8px solid #e3146b;font:italic 800 26px cursive}
+header span{color:#ffd68a}main{padding:14px;max-width:520px;margin:auto}
+input,button{font:inherit;border-radius:12px;padding:12px;border:2px solid #e3146b;width:100%;margin:4px 0}
+button{background:#e3146b;color:#fff;font-weight:700}button.s{background:#fff;color:#3b1710}
+.n{padding:12px;border-radius:16px;margin:12px 0;background:var(--f)}.n h3{margin:0;color:var(--c)}
+.c{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.c i{width:40px;height:40px;border-radius:50%;border:2px solid var(--c);background:#fff;display:grid;place-items:center;font-style:normal}
+.n button{background:var(--c);border-color:var(--c)}button:disabled{opacity:.4}
+</style></head><body><header>Helados <span>de la Cruz</span></header><main id="m"></main><script>
+const N=[{t:'Nivel 1 Antojo',min:20,s:5,p:'1 helado de $20',c:'#d4145a',f:'#ffe0ea'},
+{t:'Nivel 2 Favorito',min:50,s:6,p:'2 helados de $20',c:'#0b57a4',f:'#dcf1fc'},
+{t:'Nivel 3 Premium',min:80,s:8,p:'2 helados de $30',c:'#c2460c',f:'#fff0cc'}];
+const K='clientes',m=document.getElementById('m');
+let D=[];try{D=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('No se pudo guardar')}};
+const hoy=()=>new Date().toLocaleDateString('en-CA');
+const esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
+function lista(){m.innerHTML=`<input id="q" placeholder="Buscar por nombre o teléfono"><div id="r"></div>
+<h3>Cliente nuevo</h3><input id="nom" placeholder="Nombre"><input id="tel" type="tel" placeholder="Teléfono"><button id="add">Registrar cliente</button>
+<h3>Respaldo</h3><button class="s" id="ex">Guardar respaldo</button><label>Restaurar respaldo<input type="file" id="im" accept=".json"></label>`;
+const pinta=()=>{r.innerHTML='';const t=q.value.toLowerCase();D.filter(c=>(c.n+' '+c.t).toLowerCase().includes(t)).forEach(c=>{const b=document.createElement('button');b.className='s';b.textContent=c.n+'  '+c.t;b.onclick=()=>ficha(c);r.append(b)})};
+q.oninput=pinta;pinta();
+add.onclick=()=>{if(!nom.value.trim())return alert('Escribe el nombre');const c={n:nom.value.trim(),t:tel.value.trim(),s:[0,0,0],d:''};D.push(c);save();ficha(c)};
+ex.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='respaldo-helados-'+hoy()+'.json';a.click()};
+im.onchange=async()=>{try{const x=JSON.parse(await im.files[0].text());if(!Array.isArray(x)||!x.every(c=>c.n!=null&&Array.isArray(c.s)))throw 0;if(confirm('Esto reemplaza los clientes actuales. ¿Continuar?')){D=x;save();lista()}}catch(e){alert('Ese archivo no es un respaldo válido')}}}
+function ficha(c){const ya=c.d===hoy();m.innerHTML=`<button class="s" id="v">Volver</button><h2>${esc(c.n)}</h2>
+<p>${ya?'Ya recibió su sello de hoy.':'Elige un nivel según su compra. Solo un sello por día.'}</p>`+
+N.map((l,i)=>{const full=c.s[i]>=l.s;return `<section class="n" style="--c:${l.c};--f:${l.f}"><h3>${l.t}</h3>Compra mínima $${l.min}. Gana ${l.p}
+<div class="c">${Array.from({length:l.s},(_,j)=>`<i>${j<c.s[i]?'🍦':j+1}</i>`).join('')}</div>
+<button data-i="${i}" ${!full&&ya?'disabled':''}>${full?'Entregar premio':'Poner sello'}</button></section>`}).join('')+
+(c.u!=null&&ya?'<button class="s" id="un">Deshacer sello de hoy</button>':'');
+v.onclick=lista;
+m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,l=N[i];
+if(c.s[i]>=l.s){if(!confirm('¿Ya entregaste '+l.p+'?'))return;c.s[i]=0;if(c.u===i)delete c.u}
+else{if(!confirm('¿Su compra fue de $'+l.min+' o más?'))return;c.s[i]++;c.d=hoy();c.u=i}save();ficha(c)});
+const un=document.getElementById('un');if(un)un.onclick=()=>{c.s[c.u]--;c.d='';delete c.u;save();ficha(c)}}
+lista();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+</script></body></html>
